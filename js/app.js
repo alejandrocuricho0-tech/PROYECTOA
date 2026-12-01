@@ -95,6 +95,8 @@ function updateInvalid(message) {
   const status = document.getElementById("result-status");
   status.textContent = "Revisa los datos";
   status.className = "result-state neutral";
+  document.getElementById("insight-title").textContent = "Hay un dato que revisar.";
+  document.getElementById("insight-copy").textContent = message;
   setText("insight-title", "Hay un dato que revisar.");
   setText("insight-copy", message);
   ["bar-product","bar-packaging","bar-delivery","bar-fees","bar-other"].forEach((id) => {
