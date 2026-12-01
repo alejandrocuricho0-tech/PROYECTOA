@@ -120,3 +120,24 @@ test("rechaza valores combinados que desbordan la capacidad numérica", () => {
     /superan el límite de 1.000.000.000.000/
   );
 });
+
+test("permite calcular comisión solo sobre productos, excluyendo el envío", () => {
+  const result = calculateOrder({
+    productPrice: 30,
+    shippingCharged: 5,
+    productCost: 15,
+    commissionRate: 10,
+    commissionBase: "productsAfterDiscount"
+  });
+  closeTo(result.commissionableAmount, 30);
+  closeTo(result.percentageCommission, 3);
+  closeTo(result.totalCollected, 35);
+  closeTo(result.estimatedProfit, 17);
+});
+
+test("rechaza una base de comisión desconocida", () => {
+  assert.throws(
+    () => calculateOrder({ productPrice: 20, commissionBase: "unknown" }),
+    /base válida/
+  );
+});
