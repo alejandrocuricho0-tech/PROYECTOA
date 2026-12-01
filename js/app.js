@@ -62,6 +62,7 @@ function readInputs() {
   for (const [key, id] of Object.entries(fields)) {
     values[key] = readNumber(id);
   }
+  values.commissionBase = element("commission-base").value;
   return values;
 }
 
@@ -179,6 +180,7 @@ function updateCalculator() {
     setText("breakdown-product-cost", "−" + formatMoney(values.productCost));
     setText("breakdown-packaging", "−" + formatMoney(values.packagingCost));
     setText("breakdown-delivery", "−" + formatMoney(values.deliveryCost));
+    setText("breakdown-commission-base", formatMoney(result.commissionableAmount));
     setText("breakdown-commission", "−" + formatMoney(result.totalCommission));
     setText("breakdown-other", "−" + formatMoney(values.otherCosts));
     setText("breakdown-profit", formatMoney(result.estimatedProfit));
@@ -214,11 +216,12 @@ function loadOrders() {
       typeof order.id === "string" &&
       typeof order.createdAt === "string" &&
       Number.isFinite(Date.parse(order.createdAt)) &&
-      typeof order.currency === "string" &&
+      ["USD", "EUR", "MXN", "COP", "PEN", "CLP", "ARS", "BRL"].includes(order.currency) &&
       order.result &&
       Number.isFinite(order.result.totalCollected) &&
       Number.isFinite(order.result.totalCosts) &&
       Number.isFinite(order.result.estimatedProfit) &&
+      (order.result.commissionBase === undefined || ["totalCollected", "productsAfterDiscount"].includes(order.result.commissionBase)) &&
       (order.result.marginPercent === null || Number.isFinite(order.result.marginPercent))
     );
   } catch {
@@ -379,6 +382,7 @@ element("load-example").addEventListener("click", () => {
   for (const [id, value] of Object.entries(example)) element(id).value = String(value);
   element("order-reference").value = "Ejemplo · cartera";
   currencySelect.value = "USD";
+  element("commission-base").value = "totalCollected";
   setCurrencySymbols();
   updateCalculator();
   historyStatus.textContent = "";
@@ -390,6 +394,7 @@ form.addEventListener("reset", (event) => {
     element(id).value = "0";
   });
   element("order-reference").value = "";
+  element("commission-base").value = "totalCollected";
   currencySelect.value = "USD";
   setCurrencySymbols();
   updateCalculator();
