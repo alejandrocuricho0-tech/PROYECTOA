@@ -13,9 +13,11 @@ test("todos los identificadores estáticos usados por la app existen en index.ht
     usedIds.add(match[1]);
   }
 
-  const fieldsBlock = app.match(/const fields = \{([\s\S]*?)\n\};/);
-  assert.ok(fieldsBlock, "No se encontró el mapa de campos de la aplicación");
-  for (const match of fieldsBlock[1].matchAll(/:\s*"([^"]+)"/g)) {
+  const fieldsStart = app.indexOf("const fields = {");
+  const fieldsEnd = app.indexOf("\n};", fieldsStart);
+  assert.ok(fieldsStart >= 0 && fieldsEnd > fieldsStart, "No se encontró el mapa de campos de la aplicación");
+  const fieldsBlock = app.slice(fieldsStart, fieldsEnd);
+  for (const match of fieldsBlock.matchAll(/:\s*"([^"]+)"/g)) {
     usedIds.add(match[1]);
   }
 
