@@ -634,3 +634,6 @@ body { background: var(--paper); color: var(--ink); }
   border-color: #536f59;
   box-shadow: 0 0 0 3px rgba(83,111,89,.13);
 }
+
+/* Keep decorative hero layers anchored to the hero, not the viewport. */
+.hero { position: relative; }
