@@ -10,6 +10,8 @@ const errorBox = document.getElementById("form-error");
 const historyBody = document.getElementById("history-body");
 const historyStatus = document.getElementById("history-status");
 const saveButton = document.getElementById("save-order");
+const menuToggle = document.getElementById("menu-toggle");
+const mainNavigation = document.getElementById("main-navigation");
 
 const fields = {
   productPrice: "product-price",
@@ -155,7 +157,18 @@ function renderInsight(result, values) {
   }
 }
 
+function updateCommissionNote() {
+  const note = element("commission-note");
+  const icon = note.querySelector("span");
+  const base = element("commission-base").value;
+  const message = base === "productsAfterDiscount"
+    ? "La comisión porcentual se calcula solo sobre los productos después del descuento. El envío queda fuera de esa base."
+    : "La comisión porcentual se calcula sobre el total cobrado, incluido el envío.";
+  note.replaceChildren(icon, document.createTextNode(" " + message + " Comprueba las condiciones de tu proveedor de pagos."));
+}
+
 function updateCalculator() {
+  updateCommissionNote();
   try {
     const values = readInputs();
     const result = calculateOrder(values);
@@ -163,7 +176,7 @@ function updateCalculator() {
     latestValues = { ...values };
     latestResult = result;
     errorBox.hidden = true;
-    saveButton.disabled = false;
+    saveButton.disabled = result.totalCollected <= 0;
 
     setText("kpi-profit", formatMoney(result.estimatedProfit));
     setText("kpi-margin", formatPercent(result.marginPercent));
@@ -288,7 +301,7 @@ function renderHistory() {
 
 function saveCurrentOrder() {
   if (!latestResult || !latestValues) return;
-  if (latestValues.productPrice <= 0) {
+  if (latestResult.totalCollected <= 0) {
     historyStatus.textContent = "Ingresa un precio de producto mayor que cero antes de guardar.";
     return;
   }
@@ -361,10 +374,8 @@ function clearHistory() {
 }
 
 form.addEventListener("input", updateCalculator);
-currencySelect.addEventListener("change", () => {
-  setCurrencySymbols();
-  updateCalculator();
-});
+form.addEventListener("change", updateCalculator);
+currencySelect.addEventListener("change", setCurrencySymbols);
 
 element("load-example").addEventListener("click", () => {
   const example = {
@@ -420,12 +431,34 @@ historyBody.addEventListener("click", (event) => {
   }
 });
 
-document.querySelectorAll(".nav-link").forEach((link) => {
-  link.addEventListener("click", () => {
-    document.querySelectorAll(".nav-link").forEach((item) => item.classList.remove("active"));
-    link.classList.add("active");
+function setMenuOpen(open) {
+  if (!menuToggle || !mainNavigation) return;
+  menuToggle.setAttribute("aria-expanded", String(open));
+  menuToggle.setAttribute("aria-label", open ? "Cerrar menú" : "Abrir menú");
+  mainNavigation.classList.toggle("is-open", open);
+}
+
+if (menuToggle && mainNavigation) {
+  menuToggle.addEventListener("click", () => {
+    setMenuOpen(menuToggle.getAttribute("aria-expanded") !== "true");
   });
-});
+
+  mainNavigation.querySelectorAll(".nav-link").forEach((link) => {
+    link.addEventListener("click", () => {
+      mainNavigation.querySelectorAll(".nav-link").forEach((item) => item.classList.remove("active"));
+      link.classList.add("active");
+      setMenuOpen(false);
+    });
+  });
+
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape") setMenuOpen(false);
+  });
+
+  document.addEventListener("click", (event) => {
+    if (!event.target.closest(".topbar")) setMenuOpen(false);
+  });
+}
 
 setText("year", new Date().getFullYear());
 setCurrencySymbols();
