@@ -1,87 +1,61 @@
 # NEXO RENTABILIDAD
 
-Calculadora de rentabilidad por pedido para emprendimientos que venden por Instagram y WhatsApp.
+Una herramienta independiente para emprendedores que venden por Instagram y WhatsApp. NEXO ayuda a mirar el margen de cada pedido con una cuenta clara, antes de confundir ventas con ganancias.
 
-## Qué hace el MVP
+## Qué puedes hacer
 
-La herramienta estima cuánto queda de un pedido después de considerar los importes que ingresa el usuario:
+- Calcular lo que queda de un pedido después de descuentos y costos variables.
+- Incluir costo de producto, empaque, entrega, comisiones y otros costos.
+- Ver margen estimado sobre el total cobrado.
+- Entender qué componente concentra el costo del pedido.
+- Guardar pedidos en el navegador que estás usando.
+- Consultar y eliminar movimientos guardados.
+- Exportar el historial a CSV para trabajar con los datos en una hoja de cálculo.
 
-- Precio de los productos antes del descuento.
-- Descuento aplicado.
-- Envío cobrado al cliente.
-- Costo de compra o fabricación del producto.
-- Empaque y materiales.
-- Costo real de entrega asumido por el negocio.
-- Comisión porcentual y comisión fija de cobro.
-- Otros costos variables del pedido.
-
-Muestra el total cobrado, los costos y comisiones, la utilidad estimada y el margen sobre el total cobrado. Los resultados se actualizan al cambiar los campos.
-
-## Fórmula utilizada
+## Cómo se calcula
 
 1. **Productos después del descuento** = precio de productos − descuento.
 2. **Total cobrado** = productos después del descuento + envío cobrado al cliente.
 3. **Comisión porcentual** = total cobrado × porcentaje de comisión / 100.
-4. **Comisiones totales** = comisión porcentual + comisión fija.
-5. **Costos directos** = costo del producto + empaque + costo de entrega + otros costos variables.
-6. **Utilidad estimada** = total cobrado − costos directos − comisiones totales.
-7. **Margen estimado** = utilidad estimada / total cobrado × 100.
+4. **Costos incluidos** = costo de producto + empaque + entrega asumida + comisión porcentual y fija + otros costos variables.
+5. **Lo que queda** = total cobrado − costos incluidos.
+6. **Margen estimado** = lo que queda / total cobrado × 100.
 
-La comisión porcentual se aplica sobre el total cobrado al cliente (productos después del descuento más el envío que paga el cliente). Es un supuesto explícito del prototipo; debe ajustarse si el proveedor de pagos calcula su comisión sobre otra base.
+La comisión porcentual se calcula sobre productos con descuento más envío cobrado. Es un supuesto explícito del prototipo; comprueba la base que utiliza tu proveedor de pagos.
 
 ## Ejecutar localmente
 
-Necesitas un navegador moderno. Para abrir la aplicación mediante un servidor local, desde la raíz del repositorio ejecuta:
+Necesitas un navegador moderno. Desde la raíz del repositorio inicia un servidor local:
 
 ```bash
 python -m http.server 8000
 ```
 
-Después abre http://localhost:8000.
+Abre http://localhost:8000.
 
-## Ejecutar pruebas
+## Ejecutar pruebas matemáticas
 
-Se necesita Node.js 20 o superior:
+Necesitas Node.js 20 o superior:
 
 ```bash
 npm test
 ```
 
-Las pruebas cubren el ejemplo base, descuentos, envío cobrado frente al costo real de entrega, comisiones fijas, margen sin ingresos y validaciones de importes.
+GitHub Actions ejecuta estas pruebas al actualizar `main` o abrir un Pull Request.
 
-## Publicar gratis con GitHub Pages
+## Publicación
 
-El proyecto es estático y no requiere backend para esta primera versión. En GitHub abre **Settings → Pages**, elige **Deploy from a branch**, selecciona la rama `main` y la carpeta `/ (root)`, y guarda. GitHub publicará el sitio cuando termine el despliegue.
+El sitio es estático y se publica desde GitHub Pages usando la rama `main` y la carpeta raíz `/ (root)`.
 
 ## Privacidad y límites
 
-- Los cálculos se realizan en el navegador; esta versión no envía los campos a una API ni los guarda en una base de datos.
-- No hay inicio de sesión ni sincronización entre dispositivos.
-- Al recargar la página, los campos vuelven a sus valores iniciales.
-- No ingresar nombres, teléfonos, direcciones, datos bancarios ni información personal de clientes.
-- La utilidad mostrada es una **estimación por pedido antes de gastos fijos, impuestos, devoluciones y costos no ingresados**. No equivale a utilidad neta contable.
+- Los cálculos se realizan en el navegador.
+- Los pedidos que guardes se almacenan en el almacenamiento local de ese navegador; no se sincronizan con otros dispositivos.
+- No hay cuentas de usuario ni servidor de base de datos.
+- No guardes nombres completos, teléfonos, direcciones, datos bancarios ni información privada de clientes. La referencia del pedido debe ser una etiqueta interna.
+- La cifra de NEXO es una **estimación por pedido antes de gastos fijos, impuestos, devoluciones y costos no ingresados**. No equivale a utilidad neta contable.
 - No emite facturas ni sustituye un sistema contable, obligaciones tributarias o asesoría profesional.
 
-## Estado del proyecto
+## Estado del producto
 
-**Fase:** prototipo funcional + validación comercial pendiente.
-
-La meta de USD 300–500 mensuales es un objetivo del proyecto, no un ingreso confirmado ni garantizado. Antes de desarrollar funciones adicionales, se validará la utilidad de la herramienta con emprendedores reales.
-
-## Estructura
-
-```text
-/
-├── README.md
-├── index.html
-├── css/styles.css
-├── js/
-│   ├── app.js
-│   └── calculations.js
-├── tests/calculations.test.js
-├── package.json
-└── docs/
-    ├── investigacion-mercado.md
-    ├── propuesta-comercial.md
-    └── plan-validacion.md
-```
+**Prototipo funcional en validación.** La meta comercial de USD 300–500 mensuales es un objetivo, no un ingreso conseguido ni garantizado. Antes de ampliar el sistema, queremos validar el problema y la disposición de pago con emprendedores reales.
