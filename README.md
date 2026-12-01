@@ -63,6 +63,8 @@ El sitio es estático y se publica desde GitHub Pages usando la rama `main` y la
 
 ## Criterios de diseño aplicados
 
+Consulta [docs/design-principles.md](docs/design-principles.md) para ver las fuentes investigadas, los principios de jerarquía, formularios y accesibilidad, y su aplicación en la interfaz.
+
 - Jerarquía visual: el resultado principal se destaca; los indicadores secundarios y el historial aparecen después.
 - Agrupación y proximidad: los campos se organizan por dinero que entra, dinero que sale y comisiones.
 - Etiquetas persistentes: cada campo mantiene su nombre visible y una ayuda breve.
