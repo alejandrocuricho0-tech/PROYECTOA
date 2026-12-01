@@ -43,7 +43,14 @@ export function calculateOrder(input) {
 
   const productsAfterDiscount = values.productPrice - values.discount;
   const totalCollected = productsAfterDiscount + values.shippingCharged;
-  const percentageCommission = totalCollected * commissionRate / 100;
+  const commissionBase = input.commissionBase ?? "totalCollected";
+  if (!["totalCollected", "productsAfterDiscount"].includes(commissionBase)) {
+    throw new RangeError("Selecciona una base válida para la comisión.");
+  }
+  const commissionableAmount = commissionBase === "productsAfterDiscount"
+    ? productsAfterDiscount
+    : totalCollected;
+  const percentageCommission = commissionableAmount * commissionRate / 100;
   const totalCommission = percentageCommission + values.commissionFixed;
 
   const directCosts =
@@ -66,6 +73,8 @@ export function calculateOrder(input) {
   return {
     productsAfterDiscount,
     totalCollected,
+    commissionBase,
+    commissionableAmount,
     percentageCommission,
     totalCommission,
     directCosts,
