@@ -77,7 +77,7 @@ test("rechaza un descuento mayor al precio de los productos", () => {
 test("rechaza importes negativos", () => {
   assert.throws(
     () => calculateOrder({ productPrice: 10, productCost: -1 }),
-    /no negativos/
+    /números válidos/
   );
 });
 
@@ -96,4 +96,27 @@ test("identifica un pedido con pérdida sin ocultar el resultado negativo", () =
   });
   closeTo(result.estimatedProfit, -2);
   closeTo(result.marginPercent, -20);
+});
+
+test("rechaza importes que superan el límite admitido", () => {
+  assert.throws(
+    () => calculateOrder({ productPrice: 1e20 }),
+    /1.000.000.000.000/
+  );
+});
+
+test("rechaza valores combinados que desbordan la capacidad numérica", () => {
+  assert.throws(
+    () => calculateOrder({
+      productPrice: 1_000_000_000_000,
+      shippingCharged: 1_000_000_000_000,
+      productCost: 1_000_000_000_000,
+      packagingCost: 1_000_000_000_000,
+      deliveryCost: 1_000_000_000_000,
+      otherCosts: 1_000_000_000_000,
+      commissionFixed: 1_000_000_000_000,
+      commissionRate: 100
+    }),
+    /superan el límite/
+  );
 });
