@@ -36,3 +36,27 @@ test("la interfaz incluye la selección de base de comisión y el desglose detal
   assert.match(html, /id="breakdown-commission-base"/);
   assert.match(html, /id="breakdown-profit"/);
 });
+
+
+test("la comisión explica la base seleccionada y reacciona al cambiar el selector", () => {
+  assert.match(html, /id="commission-note"/);
+  assert.match(app, /function updateCommissionNote\(\)/);
+  assert.match(app, /form\.addEventListener\("change", updateCalculator\)/);
+  assert.match(app, /productsAfterDiscount/);
+});
+
+test("el menú móvil tiene control accesible y comportamiento de apertura y cierre", () => {
+  assert.match(html, /id="main-navigation"/);
+  assert.match(html, /id="menu-toggle"/);
+  assert.match(html, /aria-controls="main-navigation"/);
+  assert.match(app, /function setMenuOpen\(open\)/);
+  assert.match(app, /mainNavigation\.classList\.toggle\("is-open", open\)/);
+});
+
+test("la hoja de estilos utiliza los nombres de clases actuales del diseño", () => {
+  const css = readFileSync(new URL("../css/styles.css", import.meta.url), "utf8");
+  assert.match(css, /\.hero-visual/);
+  assert.match(css, /\.main-nav\.is-open/);
+  assert.match(css, /\.calculator-layout/);
+  assert.doesNotMatch(css, /\.hero-art\s*\{/);
+});
