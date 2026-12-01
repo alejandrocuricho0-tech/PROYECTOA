@@ -59,8 +59,8 @@ export function calculateOrder(input) {
     : null;
 
   const outputs = [productsAfterDiscount, totalCollected, percentageCommission, totalCommission, directCosts, totalCosts, estimatedProfit];
-  if (outputs.some((value) => !Number.isFinite(value))) {
-    throw new RangeError("Los valores combinados superan el límite que puede calcular la herramienta.");
+  if (outputs.some((value) => !Number.isFinite(value) || Math.abs(value) > MAX_AMOUNT)) {
+    throw new RangeError("Los valores combinados superan el límite de 1.000.000.000.000 que puede calcular la herramienta.");
   }
 
   return {
