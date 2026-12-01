@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101b33">
+  <meta name="description" content="Calcula cuánto te queda realmente por cada pedido: productos, descuentos, empaque, entregas y comisiones.">
+  <title>NEXO RENTABILIDAD | Calculadora por pedido</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+  <script type="module" src="js/app.js"></script>
+</head>
+<body>
+  <div class="site-shell">
+    <header class="topbar">
+      <a class="brand" href="./" aria-label="NEXO Rentabilidad, inicio">
+        <span class="brand-mark" aria-hidden="true">N</span>
+        <span class="brand-copy"><strong>NEXO</strong><small>RENTABILIDAD</small></span>
+      </a>
+      <div class="topbar-right">
+        <span class="privacy-pill"><span class="privacy-dot"></span> Cálculo privado en tu navegador</span>
+        <a class="github-link" href="https://github.com/alejandrocuricho0-tech/PROYECTOA" target="_blank" rel="noreferrer">Ver proyecto <span aria-hidden="true">↗</span></a>
+      </div>
+    </header>
+
+    <main>
+      <section class="intro">
+        <div class="eyebrow"><span class="eyebrow-line"></span> HERRAMIENTA GRATUITA PARA EMPRENDEDORES</div>
+        <h1>Vender mucho no siempre significa <span>ganar más.</span></h1>
+        <p class="intro-copy">Calcula cuánto te queda realmente por cada pedido. Incluye descuentos, empaque, entregas y comisiones antes de celebrar una venta.</p>
+        <div class="intro-points">
+          <span><span class="check">✓</span> Sin registro</span>
+          <span><span class="check">✓</span> Sin guardar tus datos</span>
+          <span><span class="check">✓</span> Resultados al instante</span>
+        </div>
+      </section>
+
+      <section class="workspace" aria-label="Calculadora de rentabilidad">
+        <div class="calculator-card">
+          <div class="section-heading">
+            <div>
+              <span class="step-label">01 / DATOS DEL PEDIDO</span>
+              <h2>Completa los valores</h2>
+              <p>Usa los valores de un pedido real o prueba con el ejemplo.</p>
+            </div>
+            <label class="currency-control" for="currency">
+              <span>MONEDA</span>
+              <select id="currency" name="currency" aria-label="Moneda">
+                <option value="USD" selected>USD · Dólar</option>
+                <option value="EUR">EUR · Euro</option>
+                <option value="MXN">MXN · Peso mexicano</option>
+                <option value="COP">COP · Peso colombiano</option>
+                <option value="PEN">PEN · Sol peruano</option>
+                <option value="CLP">CLP · Peso chileno</option>
+                <option value="ARS">ARS · Peso argentino</option>
+                <option value="BRL">BRL · Real brasileño</option>
+              </select>
+            </label>
+          </div>
+
+          <form id="calculator-form" novalidate>
+            <fieldset class="input-section">
+              <legend><span class="legend-number">A</span> Lo que cobras</legend>
+              <div class="field-grid">
+                <label class="field" for="product-price">
+                  <span class="field-label">Precio de los productos</span>
+                  <span class="field-help">Total antes de descuentos</span>
+                  <span class="input-wrap"><span class="input-currency" data-currency-symbol>$</span><input id="product-price" name="productPrice" type="number" min="0" step="0.01" inputmode="decimal" value="30" required></span>
+                </label>
+                <label class="field" for="discount">
+                  <span class="field-label">Descuento aplicado</span>
+                  <span class="field-help">En dinero, no en porcentaje</span>
+                  <span class="input-wrap"><span class="input-currency" data-currency-symbol>$</span><input id="discount" name="discount" type="number" min="0" step="0.01" inputmode="decimal" value="0"></span>
+                </label>
+                <label class="field field-wide" for="shipping-charged">
+                  <span class="field-label">Envío cobrado al cliente</span>
+                  <span class="field-help">Pon 0 si tú asumes todo el envío</span>
+                  <span class="input-wrap"><span class="input-currency" data-currency-symbol>$</span><input id="shipping-charged" name="shippingCharged" type="number" min="0" step="0.01" inputmode="decimal" value="0"></span>
+                </label>
+              </div>
+            </fieldset>
+
+            <fieldset class="input-section">
+              <legend><span class="legend-number">B</span> Lo que te cuesta</legend>
+              <div class="field-grid">
+                <label class="field" for="product-cost">
+                  <span class="field-label">Costo del producto</span>
+                  <span class="field-help">Compra o fabricación</span>
+                  <span class="input-wrap"><span class="input-currency" data-currency-symbol>$</span><input id="product-cost" name="productCost" type="number" min="0" step="0.01" inputmode="decimal" value="15" required></span>
+                </label>
+                <label class="field" for="packaging-cost">
+                  <span class="field-label">Empaque y materiales</span>
+                  <span class="field-help">Caja, funda, etiqueta, etc.</span>
+                  <span class="input-wrap"><span class="input-currency" data-currency-symbol>$</span><input id="packaging-cost" name="packagingCost" type="number" min="0" step="0.01" inputmode="decimal" value="1"></span>
+                </label>
+                <label class="field" for="delivery-cost">
+                  <span class="field-label">Costo de entrega</span>
+                  <span class="field-help">Lo que pagas al repartidor</span>
+                  <span class="input-wrap"><span class="input-currency" data-currency-symbol>$</span><input id="delivery-cost" name="deliveryCost" type="number" min="0" step="0.01" inputmode="decimal" value="2"></span>
+                </label>
+                <label class="field" for="other-costs">
+                  <span class="field-label">Otros costos variables</span>
+                  <span class="field-help">Un costo adicional de este pedido</span>
+                  <span class="input-wrap"><span class="input-currency" data-currency-symbol>$</span><input id="other-costs" name="otherCosts" type="number" min="0" step="0.01" inputmode="decimal" value="0"></span>
+                </label>
+              </div>
+            </fieldset>
+
+            <fieldset class="input-section last-input-section">
+              <legend><span class="legend-number">C</span> Comisiones de cobro</legend>
+              <div class="field-grid">
+                <label class="field" for="commission-rate">
+                  <span class="field-label">Comisión porcentual</span>
+                  <span class="field-help">Se aplica al total cobrado</span>
+                  <span class="input-wrap input-percent"><input id="commission-rate" name="commissionRate" type="number" min="0" max="100" step="0.01" inputmode="decimal" value="3"><span class="input-suffix">%</span></span>
+                </label>
+                <label class="field" for="commission-fixed">
+                  <span class="field-label">Comisión fija</span>
+                  <span class="field-help">Cargo adicional por transacción</span>
+                  <span class="input-wrap"><span class="input-currency" data-currency-symbol>$</span><input id="commission-fixed" name="commissionFixed" type="number" min="0" step="0.01" inputmode="decimal" value="0"></span>
+                </label>
+              </div>
+              <p class="assumption-note"><span aria-hidden="true">i</span> La comisión porcentual se calcula sobre el total cobrado al cliente: productos después del descuento más el envío que te paga.</p>
+            </fieldset>
+
+            <div class="form-actions">
+              <button class="button button-quiet" type="button" id="load-example">Cargar ejemplo</button>
+              <button class="button button-quiet" type="reset" id="reset-form">Limpiar</button>
+            </div>
+          </form>
+          <div id="form-error" class="form-error" role="alert" hidden></div>
+        </div>
+
+        <aside class="results-column" aria-label="Resultado del pedido">
+          <div class="result-card">
+            <div class="result-topline"><span class="step-label step-label-light">02 / TU RESULTADO</span><span class="live-badge"><span></span> EN VIVO</span></div>
+            <p class="result-kicker">UTILIDAD ESTIMADA DEL PEDIDO</p>
+            <output id="metric-profit" class="profit-value" aria-live="polite">$11,10</output>
+            <div id="profit-status" class="profit-status positive">Vas con saldo a favor</div>
+            <div class="result-divider"></div>
+            <div class="result-metrics">
+              <div><span>Margen sobre lo cobrado</span><strong id="metric-margin">37,00%</strong></div>
+              <div><span>Total cobrado al cliente</span><strong id="metric-collected">$30,00</strong></div>
+              <div><span>Costos y comisiones</span><strong id="metric-costs">$18,90</strong></div>
+            </div>
+          </div>
+
+          <div class="breakdown-card">
+            <div class="breakdown-heading"><div><span class="step-label">03 / DESGLOSE</span><h3>De dónde sale el resultado</h3></div><span class="breakdown-icon" aria-hidden="true">∑</span></div>
+            <div class="breakdown-list">
+              <div class="breakdown-row"><span>Productos después del descuento</span><strong id="detail-products">$30,00</strong></div>
+              <div class="breakdown-row"><span>Envío cobrado al cliente</span><strong id="detail-shipping-in">$0,00</strong></div>
+              <div class="breakdown-row breakdown-total"><span>Total cobrado</span><strong id="detail-collected">$30,00</strong></div>
+              <div class="breakdown-spacer"></div>
+              <div class="breakdown-row cost-row"><span>Costo del producto</span><strong id="detail-product-cost">−$15,00</strong></div>
+              <div class="breakdown-row cost-row"><span>Empaque y materiales</span><strong id="detail-packaging">−$1,00</strong></div>
+              <div class="breakdown-row cost-row"><span>Costo de entrega</span><strong id="detail-delivery">−$2,00</strong></div>
+              <div class="breakdown-row cost-row"><span>Comisiones</span><strong id="detail-commission">−$0,90</strong></div>
+              <div class="breakdown-row cost-row"><span>Otros costos variables</span><strong id="detail-other">−$0,00</strong></div>
+              <div class="breakdown-row breakdown-profit"><span>Utilidad estimada</span><strong id="detail-profit">$11,10</strong></div>
+            </div>
+            <p class="breakdown-footnote">La utilidad es una estimación por pedido antes de gastos fijos, impuestos y otros costos que no hayas incluido.</p>
+            <button class="button button-copy" id="copy-summary" type="button"><span aria-hidden="true">▣</span> Copiar resumen</button>
+            <p id="copy-status" class="copy-status" role="status" aria-live="polite"></p>
+          </div>
+        </aside>
+      </section>
+
+      <section class="explanation">
+        <div class="explanation-icon" aria-hidden="true">↗</div>
+        <div><h2>Una venta no es lo mismo que una ganancia.</h2><p>NEXO resta del dinero cobrado los costos directos que declares. Para conocer el resultado completo de tu negocio, también tendrás que considerar arriendo, servicios, sueldos, impuestos, devoluciones y demás gastos que correspondan.</p></div>
+      </section>
+
+      <footer class="footer">
+        <a class="brand brand-footer" href="./"><span class="brand-mark" aria-hidden="true">N</span><span class="brand-copy"><strong>NEXO</strong><small>RENTABILIDAD</small></span></a>
+        <p>Herramienta experimental para emprendedores · Ecuador</p>
+        <p class="footer-disclaimer">No es un sistema contable ni tributario. Verifica tus costos y obligaciones con un profesional.</p>
+      </footer>
+    </main>
+  </div>
+</body>
+</html>
