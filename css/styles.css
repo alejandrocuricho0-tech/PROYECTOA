@@ -545,3 +545,9 @@ body { background: var(--paper); color: var(--ink); }
 @media (max-width: 480px) {
   .shell { width: calc(100% - 22px); }
 }
+
+/* The outer shell owns the page width; inner content fills it. */
+.page-shell { width: 100%; }
+@media (max-width: 1000px) { .page-shell { width: 100%; } }
+@media (max-width: 740px) { .page-shell { width: 100%; } }
+@media (max-width: 480px) { .page-shell { width: 100%; } }
