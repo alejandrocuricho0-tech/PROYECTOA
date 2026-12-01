@@ -59,3 +59,12 @@ El sitio es estático y se publica desde GitHub Pages usando la rama `main` y la
 ## Estado del producto
 
 **Prototipo funcional en validación.** La meta comercial de USD 300–500 mensuales es un objetivo, no un ingreso conseguido ni garantizado. Antes de ampliar el sistema, queremos validar el problema y la disposición de pago con emprendedores reales.
+
+
+## Criterios de diseño aplicados
+
+- Jerarquía visual: el resultado principal se destaca; los indicadores secundarios y el historial aparecen después.
+- Agrupación y proximidad: los campos se organizan por dinero que entra, dinero que sale y comisiones.
+- Etiquetas persistentes: cada campo mantiene su nombre visible y una ayuda breve.
+- Accesibilidad: foco visible para teclado, enlace para saltar al contenido, soporte para movimiento reducido y revisión de contraste. Se toma como referencia el criterio WCAG 2.2 AA de 4,5:1 para texto normal.
+- Interacción útil: resumen en vivo, explicación contextual del costo dominante, historial local y exportación CSV.
