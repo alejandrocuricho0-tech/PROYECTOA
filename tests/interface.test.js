@@ -6,16 +6,16 @@ const html = readFileSync(new URL("../index.html", import.meta.url), "utf8");
 const app = readFileSync(new URL("../js/app.js", import.meta.url), "utf8");
 
 test("todos los identificadores estáticos usados por la app existen en index.html", () => {
-  const htmlIds = new Set([...html.matchAll(/\\bid="([^"]+)"/g)].map((match) => match[1]));
+  const htmlIds = new Set([...html.matchAll(/\bid="([^"]+)"/g)].map((match) => match[1]));
   const usedIds = new Set();
 
-  for (const match of app.matchAll(/(?:getElementById|setText|element)\\("([^"]+)"\\)/g)) {
+  for (const match of app.matchAll(/(?:getElementById|setText|element)\("([^"]+)"\)/g)) {
     usedIds.add(match[1]);
   }
 
-  const fieldsBlock = app.match(/const fields = \\{([\\s\\S]*?)\\n\\};/);
+  const fieldsBlock = app.match(/const fields = \{([\s\S]*?)\n\};/);
   assert.ok(fieldsBlock, "No se encontró el mapa de campos de la aplicación");
-  for (const match of fieldsBlock[1].matchAll(/:\\s*"([^"]+)"/g)) {
+  for (const match of fieldsBlock[1].matchAll(/:\s*"([^"]+)"/g)) {
     usedIds.add(match[1]);
   }
 
@@ -24,7 +24,7 @@ test("todos los identificadores estáticos usados por la app existen en index.ht
 });
 
 test("los identificadores del HTML no están duplicados", () => {
-  const ids = [...html.matchAll(/\\bid="([^"]+)"/g)].map((match) => match[1]);
+  const ids = [...html.matchAll(/\bid="([^"]+)"/g)].map((match) => match[1]);
   const duplicates = ids.filter((id, index) => ids.indexOf(id) !== index);
   assert.deepEqual([...new Set(duplicates)], []);
 });
