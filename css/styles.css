@@ -618,3 +618,19 @@ body { background: var(--paper); color: var(--ink); }
   .order-breakdown > div:not(.order-breakdown-heading):not(.breakdown-gap) { font-size: 10px; }
   .order-breakdown > div > b { font-size: 10px; }
 }
+
+.base-select {
+  width: 100%;
+  min-height: 41px;
+  padding: 0 11px;
+  border: 1px solid #dce1d7;
+  border-radius: 2px;
+  outline: 0;
+  color: #26372c;
+  background: #fff;
+  font-size: 10px;
+}
+.base-select:focus {
+  border-color: #536f59;
+  box-shadow: 0 0 0 3px rgba(83,111,89,.13);
+}
