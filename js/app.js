@@ -89,17 +89,14 @@ function updateInvalid(message) {
   latestValues = null;
   latestSummary = "";
   document.getElementById("save-order").disabled = true;
-  ["kpi-profit","kpi-margin","kpi-collected","result-profit","result-collected","result-costs","result-margin",
-   "breakdown-products","breakdown-shipping","breakdown-collected","breakdown-product-cost","breakdown-packaging",
-   "breakdown-delivery","breakdown-commission","breakdown-other","breakdown-profit"].forEach((id) => setText(id, "—"));
+  ["kpi-profit", "kpi-margin", "kpi-collected", "result-profit", "result-collected", "result-costs", "result-margin"]
+    .forEach((id) => setText(id, "—"));
   const status = document.getElementById("result-status");
   status.textContent = "Revisa los datos";
   status.className = "result-state neutral";
-  document.getElementById("insight-title").textContent = "Hay un dato que revisar.";
-  document.getElementById("insight-copy").textContent = message;
   setText("insight-title", "Hay un dato que revisar.");
   setText("insight-copy", message);
-  ["bar-product","bar-packaging","bar-delivery","bar-fees","bar-other"].forEach((id) => {
+  ["bar-product", "bar-packaging", "bar-delivery", "bar-fees", "bar-other"].forEach((id) => {
     document.getElementById(id).style.width = "0";
   });
 }
