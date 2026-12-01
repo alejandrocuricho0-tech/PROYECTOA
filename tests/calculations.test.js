@@ -117,6 +117,6 @@ test("rechaza valores combinados que desbordan la capacidad numérica", () => {
       commissionFixed: 1_000_000_000_000,
       commissionRate: 100
     }),
-    /superan el límite/
+    /superan el límite de 1.000.000.000.000/
   );
 });
