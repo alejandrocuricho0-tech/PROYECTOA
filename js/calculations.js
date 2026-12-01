@@ -9,24 +9,25 @@ const AMOUNT_FIELDS = [
   "otherCosts"
 ];
 
+const MAX_AMOUNT = 1_000_000_000_000;
+
 /**
  * Calculates the estimated contribution of one order.
- * The percentage payment fee is applied to the full amount collected:
- * discounted product subtotal + shipping charged to the customer.
+ * The percentage payment fee is applied to the collected amount:
+ * discounted products + shipping charged to the customer.
  *
- * This is not net accounting profit: fixed overhead, taxes, returns and
- * costs not entered by the user are intentionally excluded.
+ * Excludes fixed overhead, taxes, returns and costs not entered by the user.
  */
 export function calculateOrder(input) {
-  if (!input || typeof input !== "object") {
+  if (!input || typeof input !== "object" || Array.isArray(input)) {
     throw new TypeError("Ingresa los datos del pedido.");
   }
 
   const values = {};
   for (const field of AMOUNT_FIELDS) {
     const value = Number(input[field] ?? 0);
-    if (!Number.isFinite(value) || value < 0) {
-      throw new RangeError("Los importes deben ser números válidos y no negativos.");
+    if (!Number.isFinite(value) || value < 0 || value > MAX_AMOUNT) {
+      throw new RangeError("Los importes deben ser números válidos entre 0 y 1.000.000.000.000.");
     }
     values[field] = value;
   }
@@ -56,6 +57,11 @@ export function calculateOrder(input) {
   const marginPercent = totalCollected > 0
     ? (estimatedProfit / totalCollected) * 100
     : null;
+
+  const outputs = [productsAfterDiscount, totalCollected, percentageCommission, totalCommission, directCosts, totalCosts, estimatedProfit];
+  if (outputs.some((value) => !Number.isFinite(value))) {
+    throw new RangeError("Los valores combinados superan el límite que puede calcular la herramienta.");
+  }
 
   return {
     productsAfterDiscount,
