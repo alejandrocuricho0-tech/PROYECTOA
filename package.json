@@ -1,0 +1,10 @@
+{
+  "name": "nexo-rentabilidad",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Calculadora de rentabilidad por pedido para emprendimientos que venden por redes sociales.",
+  "scripts": {
+    "test": "node --test"
+  }
+}
