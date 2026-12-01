@@ -1,9 +1,12 @@
 import { calculateOrder } from "./calculations.js";
 
+const STORAGE_KEY = "nexo.rentabilidad.orders.v1";
 const form = document.querySelector("#calculator-form");
-const errorBox = document.querySelector("#form-error");
 const currencySelect = document.querySelector("#currency");
-const copyStatus = document.querySelector("#copy-status");
+const errorBox = document.querySelector("#form-error");
+const historyBody = document.querySelector("#history-body");
+const historyStatus = document.querySelector("#history-status");
+const copyText = (value) => String(value ?? "");
 
 const fields = {
   productPrice: "product-price",
@@ -17,22 +20,8 @@ const fields = {
   otherCosts: "other-costs"
 };
 
-const outputIds = [
-  "metric-profit",
-  "metric-margin",
-  "metric-collected",
-  "metric-costs",
-  "detail-products",
-  "detail-shipping-in",
-  "detail-collected",
-  "detail-product-cost",
-  "detail-packaging",
-  "detail-delivery",
-  "detail-commission",
-  "detail-other",
-  "detail-profit"
-];
-
+let latestResult = null;
+let latestValues = null;
 let latestSummary = "";
 
 function readNumber(id) {
@@ -40,25 +29,19 @@ function readNumber(id) {
   const raw = element.value.trim();
   if (raw === "") return 0;
   const value = Number(raw);
-  if (!Number.isFinite(value)) {
-    throw new RangeError("Revisa los valores ingresados.");
-  }
-  if (value < 0) {
-    throw new RangeError("No ingreses valores negativos.");
+  if (!Number.isFinite(value) || value < 0) {
+    throw new RangeError("Usa importes válidos y no negativos.");
   }
   return value;
 }
 
 function readInputs() {
   const values = {};
-  for (const [key, id] of Object.entries(fields)) {
-    values[key] = readNumber(id);
-  }
+  for (const [key, id] of Object.entries(fields)) values[key] = readNumber(id);
   return values;
 }
 
-function formatMoney(value) {
-  const currency = currencySelect.value;
+function money(value, currency = currencySelect.value) {
   return new Intl.NumberFormat("es-EC", {
     style: "currency",
     currency,
@@ -67,8 +50,8 @@ function formatMoney(value) {
   }).format(value);
 }
 
-function formatPercent(value) {
-  if (value === null) return "—";
+function percent(value) {
+  if (value === null || !Number.isFinite(value)) return "—";
   return new Intl.NumberFormat("es-EC", {
     minimumFractionDigits: 2,
     maximumFractionDigits: 2
@@ -76,28 +59,46 @@ function formatPercent(value) {
 }
 
 function setText(id, value) {
-  document.getElementById(id).textContent = value;
+  const element = document.getElementById(id);
+  if (element) element.textContent = value;
 }
 
-function showInvalid(message) {
-  errorBox.textContent = message;
-  errorBox.hidden = false;
-  for (const id of outputIds) setText(id, "—");
-  document.getElementById("profit-status").textContent = "Revisa los datos";
-  document.getElementById("profit-status").className = "profit-status neutral";
-  latestSummary = "";
+function setBar(id, amount, total) {
+  const element = document.getElementById(id);
+  const share = total > 0 ? Math.max(0, amount / total * 100) : 0;
+  element.style.width = share + "%";
+  element.title = percent(share);
 }
 
-function updateCurrencySymbols() {
-  const currency = currencySelect.value;
+function setCurrencySymbols() {
   const symbol = new Intl.NumberFormat("es-EC", {
     style: "currency",
-    currency,
+    currency: currencySelect.value,
     minimumFractionDigits: 0,
     maximumFractionDigits: 0
-  }).formatToParts(0).find((part) => part.type === "currency")?.value || currency;
+  }).formatToParts(0).find((part) => part.type === "currency")?.value || currencySelect.value;
   document.querySelectorAll("[data-currency-symbol]").forEach((element) => {
     element.textContent = symbol;
+  });
+}
+
+function updateInvalid(message) {
+  errorBox.textContent = message;
+  errorBox.hidden = false;
+  latestResult = null;
+  latestValues = null;
+  latestSummary = "";
+  document.getElementById("save-order").disabled = true;
+  ["kpi-profit","kpi-margin","kpi-collected","result-profit","result-collected","result-costs","result-margin",
+   "breakdown-products","breakdown-shipping","breakdown-collected","breakdown-product-cost","breakdown-packaging",
+   "breakdown-delivery","breakdown-commission","breakdown-other","breakdown-profit"].forEach((id) => setText(id, "—"));
+  const status = document.getElementById("result-status");
+  status.textContent = "Revisa los datos";
+  status.className = "result-state neutral";
+  setText("insight-title", "Hay un dato que revisar.");
+  setText("insight-copy", message);
+  ["bar-product","bar-packaging","bar-delivery","bar-fees","bar-other"].forEach((id) => {
+    document.getElementById(id).style.width = "0";
   });
 }
 
@@ -106,58 +107,206 @@ function updateCalculator() {
     const values = readInputs();
     const result = calculateOrder(values);
     const currency = currencySelect.value;
+    const directCosts = {
+      product: values.productCost,
+      packaging: values.packagingCost,
+      delivery: values.deliveryCost,
+      fees: result.totalCommission,
+      other: values.otherCosts
+    };
 
     errorBox.hidden = true;
-    setText("metric-profit", formatMoney(result.estimatedProfit));
-    setText("metric-margin", formatPercent(result.marginPercent));
-    setText("metric-collected", formatMoney(result.totalCollected));
-    setText("metric-costs", formatMoney(result.totalCosts));
+    latestValues = values;
+    latestResult = result;
+    document.getElementById("save-order").disabled = false;
 
-    setText("detail-products", formatMoney(result.productsAfterDiscount));
-    setText("detail-shipping-in", formatMoney(values.shippingCharged));
-    setText("detail-collected", formatMoney(result.totalCollected));
-    setText("detail-product-cost", "−" + formatMoney(values.productCost));
-    setText("detail-packaging", "−" + formatMoney(values.packagingCost));
-    setText("detail-delivery", "−" + formatMoney(values.deliveryCost));
-    setText("detail-commission", "−" + formatMoney(result.totalCommission));
-    setText("detail-other", "−" + formatMoney(values.otherCosts));
-    setText("detail-profit", formatMoney(result.estimatedProfit));
+    setText("kpi-profit", money(result.estimatedProfit));
+    setText("kpi-margin", percent(result.marginPercent));
+    setText("kpi-collected", money(result.totalCollected));
+    setText("result-profit", money(result.estimatedProfit));
+    setText("result-collected", money(result.totalCollected));
+    setText("result-costs", money(result.totalCosts));
+    setText("result-margin", percent(result.marginPercent));
 
-    const status = document.getElementById("profit-status");
+    setText("breakdown-products", money(result.productsAfterDiscount));
+    setText("breakdown-shipping", money(values.shippingCharged));
+    setText("breakdown-collected", money(result.totalCollected));
+    setText("breakdown-product-cost", "−" + money(values.productCost));
+    setText("breakdown-packaging", "−" + money(values.packagingCost));
+    setText("breakdown-delivery", "−" + money(values.deliveryCost));
+    setText("breakdown-commission", "−" + money(result.totalCommission));
+    setText("breakdown-other", "−" + money(values.otherCosts));
+    setText("breakdown-profit", money(result.estimatedProfit));
+
+    const status = document.getElementById("result-status");
     if (result.estimatedProfit > 0) {
-      status.textContent = "Vas con saldo a favor";
-      status.className = "profit-status positive";
+      status.textContent = "Este pedido deja margen";
+      status.className = "result-state positive";
     } else if (result.estimatedProfit < 0) {
       status.textContent = "Este pedido genera una pérdida";
-      status.className = "profit-status negative";
+      status.className = "result-state negative";
     } else {
-      status.textContent = "Pedido en punto de equilibrio";
-      status.className = "profit-status neutral";
+      status.textContent = "Este pedido queda en equilibrio";
+      status.className = "result-state neutral";
+    }
+
+    const costs = result.totalCosts;
+    setBar("bar-product", directCosts.product, costs);
+    setBar("bar-packaging", directCosts.packaging, costs);
+    setBar("bar-delivery", directCosts.delivery, costs);
+    setBar("bar-fees", directCosts.fees, costs);
+    setBar("bar-other", directCosts.other, costs);
+
+    if (result.estimatedProfit < 0) {
+      setText("insight-title", "El pedido no alcanza a cubrir sus costos.");
+      setText("insight-copy", "Revisa el precio, el descuento o quién asume la entrega antes de confirmar la venta.");
+    } else if (costs > 0 && directCosts.product / costs >= 0.6) {
+      setText("insight-title", "El producto concentra la mayor parte del costo.");
+      setText("insight-copy", "Compara proveedores o revisa si el precio de venta refleja el costo de compra.");
+    } else if (costs > 0 && (directCosts.delivery + directCosts.fees) / costs >= 0.35) {
+      setText("insight-title", "Entrega y cobro pesan en esta venta.");
+      setText("insight-copy", "Comprueba si puedes negociar la entrega o ajustar cómo cobras al cliente.");
+    } else {
+      setText("insight-title", "Ya puedes ver qué deja este pedido.");
+      setText("insight-copy", "Compara este margen con otros pedidos antes de decidir qué productos impulsar.");
     }
 
     latestSummary = [
-      "NEXO RENTABILIDAD — RESUMEN DEL PEDIDO",
-      "Total cobrado: " + formatMoney(result.totalCollected),
-      "Costos y comisiones: " + formatMoney(result.totalCosts),
-      "Utilidad estimada: " + formatMoney(result.estimatedProfit),
-      "Margen sobre lo cobrado: " + formatPercent(result.marginPercent),
-      "",
-      "Incluye solo los costos ingresados. No incluye gastos fijos, impuestos ni otros costos omitidos."
-    ].join("\n");
-
-    document.documentElement.dataset.calculatorCurrency = currency;
+      "NEXO — RESUMEN DEL PEDIDO",
+      "Referencia: " + (document.getElementById("order-reference").value.trim() || "Sin referencia"),
+      "Total cobrado: " + money(result.totalCollected, currency),
+      "Costos y comisiones: " + money(result.totalCosts, currency),
+      "Lo que queda antes de gastos fijos e impuestos: " + money(result.estimatedProfit, currency),
+      "Margen sobre el cobro: " + percent(result.marginPercent),
+      "Esta es una estimación con los costos ingresados; no equivale a utilidad neta contable."
+    ].join("\\n");
   } catch (error) {
-    showInvalid(error instanceof Error ? error.message : "No se pudo calcular. Revisa los datos.");
+    updateInvalid(error instanceof Error ? error.message : "No se pudo calcular. Revisa los datos.");
   }
+}
+
+function loadOrders() {
+  try {
+    const parsed = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+    return Array.isArray(parsed) ? parsed.filter((item) => item && typeof item.id === "string") : [];
+  } catch {
+    return [];
+  }
+}
+
+function saveOrders(orders) {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(orders));
+    return true;
+  } catch {
+    historyStatus.textContent = "No se pudo guardar. Revisa el espacio disponible en el navegador.";
+    return false;
+  }
+}
+
+function makeCell(row, value, className) {
+  const cell = document.createElement("td");
+  if (className) cell.className = className;
+  cell.textContent = copyText(value);
+  row.appendChild(cell);
+  return cell;
+}
+
+function renderHistory() {
+  const orders = loadOrders().sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+  const empty = document.getElementById("history-empty");
+  const tableWrap = document.getElementById("history-table-wrap");
+  empty.hidden = orders.length > 0;
+  tableWrap.hidden = orders.length === 0;
+  setText("history-count", orders.length + (orders.length === 1 ? " pedido guardado" : " pedidos guardados"));
+  document.getElementById("export-csv").disabled = orders.length === 0;
+  document.getElementById("clear-history").disabled = orders.length === 0;
+  historyBody.replaceChildren();
+
+  for (const order of orders) {
+    const row = document.createElement("tr");
+    makeCell(row, order.reference || "Pedido sin referencia");
+    makeCell(row, new Intl.DateTimeFormat("es-EC", { dateStyle: "medium" }).format(new Date(order.createdAt)));
+    makeCell(row, money(order.result.totalCollected, order.currency));
+    makeCell(row, money(order.result.totalCosts, order.currency));
+    const profitCell = makeCell(row, money(order.result.estimatedProfit, order.currency));
+    const profit = document.createElement("strong");
+    profit.className = order.result.estimatedProfit >= 0 ? "profit-positive" : "profit-negative";
+    profit.textContent = money(order.result.estimatedProfit, order.currency);
+    profitCell.replaceChildren(profit);
+    makeCell(row, percent(order.result.marginPercent));
+    const actionCell = makeCell(row, "");
+    const remove = document.createElement("button");
+    remove.className = "delete-order";
+    remove.type = "button";
+    remove.dataset.deleteOrder = order.id;
+    remove.setAttribute("aria-label", "Eliminar " + (order.reference || "pedido"));
+    remove.textContent = "×";
+    actionCell.appendChild(remove);
+    historyBody.appendChild(row);
+  }
+}
+
+function saveCurrentOrder() {
+  if (!latestResult || !latestValues) return;
+  const orders = loadOrders();
+  const order = {
+    id: typeof crypto !== "undefined" && crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + "-" + String(orders.length),
+    createdAt: new Date().toISOString(),
+    reference: document.getElementById("order-reference").value.trim().slice(0, 48),
+    currency: currencySelect.value,
+    values: latestValues,
+    result: latestResult
+  };
+  orders.push(order);
+  if (saveOrders(orders.slice(-150))) {
+    historyStatus.textContent = "Pedido guardado en este dispositivo.";
+    renderHistory();
+  }
+}
+
+function csvSafe(value) {
+  const text = copyText(value);
+  const protectedText = /^[=+\-@]/.test(text) ? "'" + text : text;
+  return '"' + protectedText.replaceAll('"', '""') + '"';
+}
+
+function exportHistory() {
+  const orders = loadOrders().sort((a, b) => a.createdAt.localeCompare(b.createdAt));
+  if (!orders.length) return;
+  const lines = [
+    ["Referencia","Fecha","Moneda","Total cobrado","Costos y comisiones","Utilidad estimada","Margen %"].join(",")
+  ];
+  for (const order of orders) {
+    lines.push([
+      csvSafe(order.reference || "Pedido sin referencia"),
+      csvSafe(order.createdAt),
+      csvSafe(order.currency),
+      order.result.totalCollected,
+      order.result.totalCosts,
+      order.result.estimatedProfit,
+      order.result.marginPercent ?? ""
+    ].join(","));
+  }
+  const blob = new Blob(["\\uFEFF" + lines.join("\\r\\n")], { type: "text/csv;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = "nexo-historial-pedidos.csv";
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  URL.revokeObjectURL(url);
+  historyStatus.textContent = "Archivo CSV preparado.";
 }
 
 form.addEventListener("input", updateCalculator);
 currencySelect.addEventListener("change", () => {
-  updateCurrencySymbols();
+  setCurrencySymbols();
   updateCalculator();
 });
 
-document.querySelector("#load-example").addEventListener("click", () => {
+document.getElementById("load-example").addEventListener("click", () => {
   const example = {
     "product-price": 30,
     "discount": 0,
@@ -169,36 +318,50 @@ document.querySelector("#load-example").addEventListener("click", () => {
     "commission-rate": 3,
     "commission-fixed": 0
   };
-  for (const [id, value] of Object.entries(example)) {
-    document.getElementById(id).value = String(value);
-  }
+  for (const [id, value] of Object.entries(example)) document.getElementById(id).value = String(value);
+  document.getElementById("order-reference").value = "Ejemplo · cartera";
   currencySelect.value = "USD";
-  updateCurrencySymbols();
+  setCurrencySymbols();
   updateCalculator();
-  copyStatus.textContent = "";
 });
 
 form.addEventListener("reset", () => {
   window.setTimeout(() => {
+    document.getElementById("order-reference").value = "";
     currencySelect.value = "USD";
-    updateCurrencySymbols();
+    setCurrencySymbols();
     updateCalculator();
-    copyStatus.textContent = "";
   }, 0);
 });
 
-document.querySelector("#copy-summary").addEventListener("click", async () => {
-  if (!latestSummary) {
-    copyStatus.textContent = "Corrige los datos antes de copiar el resumen.";
-    return;
-  }
-  try {
-    await navigator.clipboard.writeText(latestSummary);
-    copyStatus.textContent = "Resumen copiado.";
-  } catch {
-    copyStatus.textContent = "No se pudo copiar. Revisa los permisos del navegador.";
+document.getElementById("save-order").addEventListener("click", saveCurrentOrder);
+document.getElementById("export-csv").addEventListener("click", exportHistory);
+
+document.getElementById("clear-history").addEventListener("click", () => {
+  if (!window.confirm("¿Eliminar todos los pedidos guardados en este navegador? Esta acción no se puede deshacer.")) return;
+  localStorage.removeItem(STORAGE_KEY);
+  historyStatus.textContent = "Historial eliminado.";
+  renderHistory();
+});
+
+historyBody.addEventListener("click", (event) => {
+  const button = event.target.closest("[data-delete-order]");
+  if (!button) return;
+  const orders = loadOrders().filter((order) => order.id !== button.dataset.deleteOrder);
+  if (saveOrders(orders)) {
+    historyStatus.textContent = "Pedido eliminado.";
+    renderHistory();
   }
 });
 
-updateCurrencySymbols();
+document.querySelectorAll(".nav-link").forEach((link) => {
+  link.addEventListener("click", () => {
+    document.querySelectorAll(".nav-link").forEach((item) => item.classList.remove("active"));
+    link.classList.add("active");
+  });
+});
+
+setText("year", new Date().getFullYear());
+setCurrencySymbols();
 updateCalculator();
+renderHistory();
