@@ -551,3 +551,70 @@ body { background: var(--paper); color: var(--ink); }
 @media (max-width: 1000px) { .page-shell { width: 100%; } }
 @media (max-width: 740px) { .page-shell { width: 100%; } }
 @media (max-width: 480px) { .page-shell { width: 100%; } }
+
+
+/* Numeric breakdown: every value shown by the calculator has a matching DOM node. */
+.order-breakdown {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 20px;
+  padding: 16px 0 2px;
+  border-top: 1px solid rgba(255,255,255,.2);
+}
+.order-breakdown-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 10px;
+  margin-bottom: 3px;
+  color: #f4f7ee;
+  font-size: 8px;
+  font-weight: 800;
+  letter-spacing: .12em;
+}
+.order-breakdown-heading small {
+  color: #c3d2c2;
+  font-size: 8px;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.order-breakdown > div:not(.order-breakdown-heading):not(.breakdown-gap) {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  color: #d1ddcf;
+  font-size: 9px;
+}
+.order-breakdown > div > b {
+  flex-shrink: 0;
+  color: #fff;
+  font-size: 9px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.order-breakdown .breakdown-emphasis {
+  margin-top: 2px;
+  padding-top: 10px;
+  border-top: 1px dashed rgba(255,255,255,.25);
+  color: #f0f5e9 !important;
+  font-weight: 800;
+}
+.order-breakdown .breakdown-gap { height: 5px; }
+.order-breakdown .breakdown-final {
+  margin-top: 4px;
+  padding: 12px 11px;
+  background: rgba(223,255,98,.1);
+  border-left: 2px solid var(--lime);
+  color: #f3f7e9 !important;
+  font-weight: 800;
+}
+.order-breakdown .breakdown-final b {
+  color: var(--lime);
+  font-size: 12px;
+}
+@media (max-width: 480px) {
+  .order-breakdown > div:not(.order-breakdown-heading):not(.breakdown-gap) { font-size: 10px; }
+  .order-breakdown > div > b { font-size: 10px; }
+}
