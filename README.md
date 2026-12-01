@@ -16,12 +16,12 @@ Una herramienta independiente para emprendedores que venden por Instagram y What
 
 1. **Productos después del descuento** = precio de productos − descuento.
 2. **Total cobrado** = productos después del descuento + envío cobrado al cliente.
-3. **Comisión porcentual** = total cobrado × porcentaje de comisión / 100.
-4. **Costos incluidos** = costo de producto + empaque + entrega asumida + comisión porcentual y fija + otros costos variables.
-5. **Lo que queda** = total cobrado − costos incluidos.
-6. **Margen estimado** = lo que queda / total cobrado × 100.
+3. **Base de comisión** = puedes elegir total cobrado (incluido el envío) o solo productos después del descuento.\n4. **Comisión porcentual** = base de comisión × porcentaje de comisión / 100.
+5. **Costos incluidos** = costo de producto + empaque + entrega asumida + comisión porcentual y fija + otros costos variables.
+6. **Lo que queda** = total cobrado − costos incluidos.
+7. **Margen estimado** = lo que queda / total cobrado × 100.
 
-La comisión porcentual se calcula sobre productos con descuento más envío cobrado. Es un supuesto explícito del prototipo; comprueba la base que utiliza tu proveedor de pagos.
+La base de la comisión es configurable porque cada proveedor puede calcularla de forma distinta. Comprueba las condiciones reales de tu medio de pago antes de registrar un pedido.
 
 ## Ejecutar localmente
 
