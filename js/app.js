@@ -30,7 +30,7 @@ const outputIds = [
   "result-profit", "result-collected", "result-costs", "result-margin",
   "breakdown-products", "breakdown-shipping", "breakdown-collected",
   "breakdown-product-cost", "breakdown-packaging", "breakdown-delivery",
-  "breakdown-commission", "breakdown-other", "breakdown-profit"
+  "breakdown-commission-base", "breakdown-commission", "breakdown-other", "breakdown-profit"
 ];
 
 let latestResult = null;
